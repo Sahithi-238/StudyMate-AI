@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>StudyMate AI</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+</head>
+
+<body>
+
+<!-- ==========================================
+     CHAT HISTORY OVERLAY
+========================================== -->
+
+<div
+    id="history-overlay"
+    class="history-overlay"
+    onclick="closeHistory()">
+</div>
+
+
+<!-- ==========================================
+     CHAT HISTORY SIDEBAR
+========================================== -->
+
+<aside
+    id="history-sidebar"
+    class="history-sidebar">
+
+    <div class="history-header">
+
+        <h2>💬 Chat History</h2>
+
+        <button
+            class="close-history-button"
+            onclick="closeHistory()">
+            ×
+        </button>
+
+    </div>
+
+
+    <button
+        class="new-chat-button"
+        onclick="startNewChat()">
+        ✏️ New Chat
+    </button>
+
+
+    <div
+        id="history-list"
+        class="history-list">
+    </div>
+
+</aside>
+
+
+<!-- ==========================================
+     PLUGIN MODAL
+========================================== -->
+
+<div
+    id="plugin-modal"
+    class="plugin-modal"
+    onclick="closePlugins(event)">
+
+    <div
+        class="plugin-card"
+        onclick="event.stopPropagation()">
+
+        <div class="plugin-card-header">
+
+            <h2>🧩 Study Plugins</h2>
+
+            <button onclick="closePlugins()">
+                ×
+            </button>
+
+        </div>
+
+
+        <p>
+            Quick study tools for the current chat.
+        </p>
+
+
+        <div class="plugin-grid">
+
+            <button onclick="usePlugin('explain')">
+                📚 Explain Simply
+            </button>
+
+            <button onclick="usePlugin('exam')">
+                📝 Exam Answer
+            </button>
+
+            <button onclick="usePlugin('quiz')">
+                ❓ Quiz Me
+            </button>
+
+            <button onclick="usePlugin('summarize')">
+                📋 Summarize
+            </button>
+
+            <button onclick="usePlugin('example')">
+                💡 Give Example
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ==========================================
+     MAIN CHAT CONTAINER
+========================================== -->
+
+<div class="chat-container">
+
+
+    <!-- ======================================
+         HEADER
+    ====================================== -->
+
+    <header class="header">
+
+        <div class="header-top">
+
+            <button
+                class="history-button"
+                onclick="openHistory()"
+                title="Chat history">
+                ☰
+            </button>
+
+
+            <div class="header-title">
+
+                <h1>
+                    🎓 StudyMate AI
+                </h1>
+
+                <p>
+                    Your Smart Study Assistant
+                </p>
+
+            </div>
+
+
+            <div class="header-spacer"></div>
+
+        </div>
+
+    </header>
+
+
+    <!-- ======================================
+         QUICK BUTTONS
+    ====================================== -->
+
+    <div class="quick-buttons">
+
+        <button
+            onclick="selectMode('explain')">
+            📚 Explain Simply
+        </button>
+
+
+        <button
+            onclick="selectMode('exam')">
+            📝 Exam Answer
+        </button>
+
+
+        <button
+            onclick="selectMode('quiz')">
+            ❓ Quiz Me
+        </button>
+
+
+        <button
+            onclick="selectMode('summarize')">
+            📋 Summarize
+        </button>
+
+
+        <button
+            onclick="selectMode('example')">
+            💡 Give Example
+        </button>
+
+    </div>
+
+
+    <!-- ======================================
+         CHAT BOX
+    ====================================== -->
+
+    <main
+        id="chat-box"
+        class="chat-box">
+
+        <div
+            class="bot-message welcome-message">
+
+            <strong>
+                Hello! 👋 I'm StudyMate AI.
+            </strong>
+
+            <br>
+            <br>
+
+            Ask me anything about your studies!
+
+        </div>
+
+    </main>
+
+
+    <!-- ======================================
+         EXAM SECTION
+    ====================================== -->
+
+    <section
+        id="exam-section"
+        class="mode-section"
+        style="display:none;">
+
+        <div class="mode-card">
+
+            <h2>
+                📝 Exam Answer
+            </h2>
+
+
+            <p>
+                Enter a topic and get 10 exam-style questions.
+            </p>
+
+
+            <input
+                id="exam-topic"
+                class="topic-input"
+                type="text"
+                placeholder="Enter exam topic..."
+            >
+
+
+            <div class="mode-actions">
+
+                <button
+                    class="primary-button"
+                    onclick="generateExamQuestions()">
+
+                    Generate 10 Exam Questions
+
+                </button>
+
+
+                <button
+                    id="more-exam-button"
+                    class="secondary-button"
+                    onclick="generateMoreExamQuestions()"
+                    style="display:none;">
+
+                    ➕ More Questions
+
+                </button>
+
+            </div>
+
+
+            <div
+                id="exam-questions"
+                class="questions-container">
+            </div>
+
+
+            <button
+                id="submit-exam-button"
+                class="primary-button submit-button"
+                onclick="submitExam()"
+                style="display:none;">
+
+                Submit All Answers
+
+            </button>
+
+
+            <div
+                id="exam-result"
+                class="result-container">
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ======================================
+         QUIZ SECTION
+    ====================================== -->
+
+    <section
+        id="quiz-section"
+        class="mode-section"
+        style="display:none;">
+
+        <div class="mode-card">
+
+            <h2>
+                ❓ Quiz Me
+            </h2>
+
+
+            <p>
+                Enter a topic and test your knowledge with 10 MCQs.
+            </p>
+
+
+            <input
+                id="quiz-topic"
+                class="topic-input"
+                type="text"
+                placeholder="Enter quiz topic..."
+            >
+
+
+            <div class="mode-actions">
+
+                <button
+                    class="primary-button"
+                    onclick="generateQuizQuestions()">
+
+                    Generate 10 Quiz Questions
+
+                </button>
+
+
+                <button
+                    id="more-quiz-button"
+                    class="secondary-button"
+                    onclick="generateMoreQuizQuestions()"
+                    style="display:none;">
+
+                    ➕ More Questions
+
+                </button>
+
+            </div>
+
+
+            <div
+                id="quiz-questions"
+                class="questions-container">
+            </div>
+
+
+            <button
+                id="submit-quiz-button"
+                class="primary-button submit-button"
+                onclick="submitQuiz()"
+                style="display:none;">
+
+                Submit Quiz
+
+            </button>
+
+
+            <div
+                id="quiz-result"
+                class="result-container">
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ======================================
+         FIXED COMPOSER
+    ====================================== -->
+
+    <div
+        id="composer"
+        class="composer">
+
+        <div class="composer-wrapper">
+
+
+            <!-- ==================================
+                 FILE PREVIEW
+            ================================== -->
+
+            <div
+                id="image-preview"
+                class="image-preview"
+                style="display:none;">
+
+                <img
+                    id="preview-image"
+                    src=""
+                    alt="Selected file"
+                >
+
+
+                <span
+                    id="preview-name">
+                </span>
+
+
+                <button
+                    type="button"
+                    onclick="clearSelectedFile()">
+
+                    ×
+
+                </button>
+
+            </div>
+
+
+            <!-- ==================================
+                 COMPOSER MENU
+            ================================== -->
+
+            <div
+                id="composer-menu"
+                class="composer-menu">
+
+                <button
+                    type="button"
+                    onclick="openImagePicker()">
+
+                    🖼️ Photos
+
+                </button>
+
+
+                <button
+                    type="button"
+                    onclick="openFilePicker()">
+
+                    📎 Files
+
+                </button>
+
+
+                <button
+                    type="button"
+                    onclick="openPlugins()">
+
+                    🧩 Plugins
+
+                </button>
+
+
+                <button
+                    type="button"
+                    id="think-harder-menu-button"
+                    onclick="toggleThinkHarder()">
+
+                    🧠 Think harder
+
+                </button>
+
+
+                <button
+                    type="button"
+                    onclick="startMicrophone()">
+
+                    🎤 Voice
+
+                </button>
+
+            </div>
+
+
+            <!-- ==================================
+                 COMPOSER ROW
+            ================================== -->
+
+            <div class="composer-row">
+
+
+                <button
+                    type="button"
+                    class="composer-icon-button"
+                    onclick="toggleComposerMenu()"
+                    title="More options">
+
+                    +
+
+                </button>
+
+
+                <!-- Photo upload -->
+
+                <input
+                    type="file"
+                    id="image-input"
+                    accept="image/*"
+                    hidden
+                >
+
+
+                <!-- Study file upload -->
+
+                <input
+                    type="file"
+                    id="file-input"
+                    accept="image/*,.pdf,.txt,.md,.csv,.json,.py,.java,.c,.cpp,.h,.html,.css,.js,.sql"
+                    hidden
+                >
+
+
+                <!-- Main question input -->
+
+                <input
+                    type="text"
+                    id="user-input"
+                    class="user-input"
+                    placeholder="Ask your study question..."
+                    autocomplete="off"
+                >
+
+
+                <!-- Send -->
+
+                <button
+                    type="button"
+                    id="send-button"
+                    class="send-button"
+                    onclick="sendMessage()">
+
+                    Send
+
+                </button>
+
+            </div>
+
+
+            <!-- Think harder status -->
+
+            <div
+                id="think-status"
+                class="think-status">
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ==========================================
+     JAVASCRIPT
+========================================== -->
+
+<script
+    src="{{ url_for('static', filename='script.js') }}">
+</script>
+
+</body>
+</html>
